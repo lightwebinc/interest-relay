@@ -46,7 +46,9 @@ What a relay is, in short:
 - **Embeddable.** The relay is a package (`relay/`); a process that already
   sits where a relay would can run one on its own sockets.
 
-The protocol is a draft (wire version 0) and its wire may still change.
+The protocol is
+[BRC-223](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md),
+a draft (wire version 0), and its wire may still change.
 
 ## Quick start
 
@@ -94,7 +96,9 @@ Distribution and publishing, with every flag, are in
 - [Operations](docs/operations.md): metrics, health, the state endpoint, what to alert on
 - [Testing](docs/testing.md): the test tools and the network namespace tests
 
-The protocol itself (the wire, the announcer and the receiver) is the
+The protocol is specified by the
+[BRC-223 draft](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md).
+Its implementation (the wire, the announcer and the receiver) is the
 [`interest`](https://pkg.go.dev/github.com/lightwebinc/shard-common/interest)
 package of [shard-common](https://github.com/lightwebinc/shard-common). The
 objects a distributing relay carries are the delivery and submission records

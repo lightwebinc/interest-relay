@@ -37,6 +37,8 @@ required.
 
 One datagram is one message, sent to UDP port 8729 by default and never
 larger than 1232 bytes. The wire is specified by the
+[BRC-223 draft](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md)
+and implemented by the
 [`interest`](https://pkg.go.dev/github.com/lightwebinc/shard-common/interest)
 package of shard-common.
 
