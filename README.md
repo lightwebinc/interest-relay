@@ -48,7 +48,7 @@ What a relay is, in short:
 
 The protocol is
 [BRC-223](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md),
-a draft under review (wire version 0), and its wire may still change.
+a draft (wire version 0), and its wire may still change.
 
 ## Quick start
 
@@ -97,9 +97,7 @@ Distribution and publishing, with every flag, are in
 - [Testing](docs/testing.md): the test tools and the network namespace tests
 
 The protocol is specified by the
-[BRC-223 draft](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md),
-proposed in
-[bsv-blockchain/BRCs pull request 391](https://github.com/bsv-blockchain/BRCs/pull/391).
+[BRC-223 draft](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md).
 Its implementation (the wire, the announcer and the receiver) is the
 [`interest`](https://pkg.go.dev/github.com/lightwebinc/shard-common/interest)
 package of [shard-common](https://github.com/lightwebinc/shard-common). The
