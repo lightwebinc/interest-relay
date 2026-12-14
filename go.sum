@@ -10,8 +10,8 @@ github.com/kylelemons/godebug v1.1.0 h1:RPNrshWIDI6G2gRW9EHilWtl7Z6Sb1BR0xunSBf0
 github.com/kylelemons/godebug v1.1.0/go.mod h1:9/0rRGxNHcop5bhtWyNeEfOS8JIWk580+fNqagV/RAw=
 github.com/lightwebinc/overlay-bridge v0.18.2 h1:piLcP60sk/J1l1vnoV2TSxM4I1YAxLl2GTsmgz5DsK8=
 github.com/lightwebinc/overlay-bridge v0.18.2/go.mod h1:FEA/fO9a7KjD4HwQTLcVZbPDB8c9XZPeAlQ2nrWOsjk=
-github.com/lightwebinc/shard-common v0.29.0 h1:GPQ5NTDBh1tJRk8m1zpykYcCM0fUrnPlirNxwRNLHjQ=
-github.com/lightwebinc/shard-common v0.29.0/go.mod h1:OVCKu7VRtlhDOTb5n/FkDf15xkovglBGLF0quWTjt9U=
+github.com/lightwebinc/shard-common v0.29.1 h1:77bDd0mdX715WiijP+md2SvGVJOgUUetK5FCD/iKAZk=
+github.com/lightwebinc/shard-common v0.29.1/go.mod h1:Vgc53QrB3rgh7YKwZCRl92a7g0fizzRMm9wJ6v/fJCI=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
 github.com/prometheus/client_golang v1.25.0 h1:cDtW1TcFsMi1RJc8khwCKB4VhzwV04aKqbYtNOXuiK0=
