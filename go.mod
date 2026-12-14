@@ -4,7 +4,7 @@ go 1.26.2
 
 require (
 	github.com/lightwebinc/overlay-bridge v0.18.2
-	github.com/lightwebinc/shard-common v0.29.0
+	github.com/lightwebinc/shard-common v0.29.1
 	github.com/prometheus/client_golang v1.25.0
 )
 
