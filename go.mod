@@ -1,9 +1,9 @@
 module github.com/lightwebinc/interest-relay
 
-go 1.26.2
+go 1.27.2
 
 require (
-	github.com/lightwebinc/overlay-bridge v0.18.2
+	github.com/lightwebinc/overlay-bridge v0.19.0
 	github.com/lightwebinc/shard-common v0.29.1
 	github.com/prometheus/client_golang v1.25.0
 )
