@@ -46,9 +46,8 @@ What a relay is, in short:
 - **Embeddable.** The relay is a package (`relay/`); a process that already
   sits where a relay would can run one on its own sockets.
 
-The protocol is
-[BRC-223](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md),
-a draft (wire version 0), and its wire may still change.
+The protocol is [BRC-223](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0223.md). Its wire is version 0 and may still
+change.
 
 ## Quick start
 
@@ -96,8 +95,8 @@ Distribution and publishing, with every flag, are in
 - [Operations](docs/operations.md): metrics, health, the state endpoint, what to alert on
 - [Testing](docs/testing.md): the test tools and the network namespace tests
 
-The protocol is specified by the
-[BRC-223 draft](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md).
+The protocol is specified by
+[BRC-223](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0223.md).
 Its implementation (the wire, the announcer and the receiver) is the
 [`interest`](https://pkg.go.dev/github.com/lightwebinc/shard-common/interest)
 package of [shard-common](https://github.com/lightwebinc/shard-common). The
@@ -153,7 +152,7 @@ Prometheus series are `bir_*` on `-metrics-addr` (default `:9600`), with
 
 ## Status
 
-A draft protocol with a working implementation. The relay is exercised by
+A working implementation of BRC-223, wire version 0. The relay is exercised by
 unit and loopback tests under the race detector and by the real binaries on
 routed networks of namespaces, with loss, restarts at every hop, and hosts
 that die without a word; see [docs/testing.md](docs/testing.md). The wire
