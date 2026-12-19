@@ -41,8 +41,8 @@ func (k *Keys) Verify(_ string, _ netip.AddrPort, signed, sig []byte) ([]byte, b
 	if sig == nil {
 		return nil, false
 	}
-	key, err := interestsig.Verify(signed, sig)
-	if err != nil || !k.keys.Has(key) {
+	key, err := k.keys.Verify(signed, sig) // the list first: an unlisted key costs no verification
+	if err != nil {
 		return nil, false
 	}
 	return key, true

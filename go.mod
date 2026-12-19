@@ -4,7 +4,7 @@ go 1.27.2
 
 require (
 	github.com/bsv-blockchain/go-sdk v1.7.11
-	github.com/lightwebinc/bcommon v0.56.2-0.20261219055425-a915e92b4ea5
+	github.com/lightwebinc/bcommon v0.57.0
 	github.com/lightwebinc/overlay-bridge v0.19.0
 	github.com/lightwebinc/shard-common v0.30.0
 	github.com/prometheus/client_golang v1.25.0
