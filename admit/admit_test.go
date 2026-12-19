@@ -5,6 +5,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/lightwebinc/bcommon/interestsig"
@@ -50,6 +51,15 @@ func TestKeygenSignVerify(t *testing.T) {
 	}
 	if _, _, err := LoadSigner(p); err == nil {
 		t.Fatal("a key readable by others was loaded")
+	}
+	for i, bad := range []string{strings.Repeat("00", 32), strings.Repeat("ff", 32)} {
+		q := filepath.Join(dir, "bad"+string(rune('0'+i)))
+		if err := os.WriteFile(q, []byte(bad), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := LoadSigner(q); err == nil {
+			t.Fatalf("key %s.. outside [1, N-1] loaded", bad[:8])
+		}
 	}
 	if _, err := NewKeys(interestsig.KeySet{}); err == nil {
 		t.Fatal("empty list accepted")

@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/big"
 	"net/netip"
 	"os"
 	"strings"
@@ -82,6 +83,11 @@ func LoadSigner(path string) (func([]byte) ([]byte, error), string, error) {
 		return nil, "", err
 	}
 	raw, err := hex.DecodeString(strings.TrimSpace(string(b)))
+	// A private key is a scalar in [1, N-1]: zero, or N and above, would load
+	// and sign, under a public key no one can usefully register.
+	if k := new(big.Int).SetBytes(raw); err == nil && (k.Sign() == 0 || k.Cmp(ec.S256().N) >= 0) {
+		err = errors.New("not a valid secp256k1 private key")
+	}
 	if err != nil || len(raw) != 32 {
 		return nil, "", fmt.Errorf("admit: %s does not hold a 32-byte private key in hex", path)
 	}
