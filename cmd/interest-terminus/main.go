@@ -82,6 +82,8 @@ func run() error {
 	var auth interest.Authorizer
 	if ks, err := interestsig.ParseKeys(*keys); err != nil {
 		return err
+	} else if strings.TrimSpace(*keys) != "" && len(ks) == 0 {
+		return fmt.Errorf("-allow-key is set but names no key")
 	} else if len(ks) > 0 {
 		if auth, err = admit.NewKeys(ks); err != nil {
 			return err

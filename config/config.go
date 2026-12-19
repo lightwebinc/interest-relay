@@ -167,6 +167,9 @@ func parse(fs *flag.FlagSet, args []string, getenv func(string) string) (*Config
 	if err := fs.Parse(args); err != nil {
 		return nil, err
 	}
+	if fs.NArg() > 0 {
+		return nil, fmt.Errorf("unexpected argument %q", fs.Arg(0))
+	}
 
 	cfg := &Config{
 		SenderLabel:        *label,
@@ -202,6 +205,10 @@ func parse(fs *flag.FlagSet, args []string, getenv func(string) string) (*Config
 	}
 	if cfg.AllowKeys, err = interestsig.ParseKeys(*allowKeys); err != nil {
 		return nil, fmt.Errorf("-allow-key: %w", err)
+	}
+	if strings.TrimSpace(*allowKeys) != "" && len(cfg.AllowKeys) == 0 {
+		// A value set but holding no key meant signed mode: never fall open.
+		return nil, errors.New("-allow-key is set but names no key")
 	}
 	if cfg.SenderLabel == "" {
 		return nil, errors.New("-sender-label must not be empty")

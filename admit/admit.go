@@ -12,6 +12,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"net/netip"
 	"os"
 	"strings"
@@ -63,12 +64,22 @@ func (*Keys) Terms(string) []byte { return nil }
 // key) and returns the signer for the interest client and the public key in
 // hex, to put on the upstream's list.
 func LoadSigner(path string) (func([]byte) ([]byte, error), string, error) {
-	b, err := os.ReadFile(path)
+	f, err := os.Open(path)
 	if err != nil {
 		return nil, "", err
 	}
-	if fi, err := os.Stat(path); err == nil && fi.Mode().Perm()&0o077 != 0 {
+	defer func() { _ = f.Close() }()
+	// The mode is checked on the file opened, before the secret is read.
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, "", err
+	}
+	if fi.Mode().Perm()&0o077 != 0 {
 		return nil, "", fmt.Errorf("admit: %s is readable by others (mode %v); chmod 600 it", path, fi.Mode().Perm())
+	}
+	b, err := io.ReadAll(io.LimitReader(f, 4096))
+	if err != nil {
+		return nil, "", err
 	}
 	raw, err := hex.DecodeString(strings.TrimSpace(string(b)))
 	if err != nil || len(raw) != 32 {
@@ -90,11 +101,13 @@ func Keygen(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if _, err := fmt.Fprintln(f, hex.EncodeToString(priv.Serialize())); err != nil {
-		_ = f.Close()
-		return "", err
+	_, err = fmt.Fprintln(f, hex.EncodeToString(priv.Serialize()))
+	if cerr := f.Close(); err == nil {
+		err = cerr
 	}
-	if err := f.Close(); err != nil {
+	if err != nil {
+		// Leave no partial file behind: a retry would refuse it as existing.
+		_ = os.Remove(path)
 		return "", err
 	}
 	return hex.EncodeToString(pub.Compressed()), nil

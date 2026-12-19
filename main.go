@@ -11,6 +11,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -42,7 +43,10 @@ func main() {
 }
 
 func run() error {
-	if len(os.Args) == 3 && os.Args[1] == "keygen" {
+	if len(os.Args) > 1 && os.Args[1] == "keygen" {
+		if len(os.Args) != 3 {
+			return errors.New("usage: interest-relay keygen FILE")
+		}
 		pub, err := admit.Keygen(os.Args[2])
 		if err != nil {
 			return err
