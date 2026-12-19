@@ -1,0 +1,101 @@
+// Package admit is the relay's credential check for topic interest: signed
+// mode, in which a sender below must sign every message with a key the
+// relay lists, and the relay's own key, with which it signs upward. A relay
+// never forwards a credential; it presents its own.
+//
+// Signatures are BRC-77, made to anyone ([interestsig]): the relay checks
+// them with public keys alone.
+package admit
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"net/netip"
+	"os"
+	"strings"
+
+	ec "github.com/bsv-blockchain/go-sdk/primitives/ec"
+	"github.com/lightwebinc/bcommon/interestsig"
+	"github.com/lightwebinc/shard-common/interest"
+)
+
+// Keys admits senders that sign with a listed key. It implements
+// [interest.Authorizer]. Topics need no proof: the relay's own caps bound
+// what a listed sender may ask for.
+type Keys struct {
+	keys interestsig.KeySet
+}
+
+// NewKeys returns an authorizer for a non-empty key list.
+func NewKeys(keys interestsig.KeySet) (*Keys, error) {
+	if len(keys) == 0 {
+		return nil, errors.New("admit: an empty key list would refuse every sender")
+	}
+	return &Keys{keys: keys}, nil
+}
+
+// Verify refuses an unsigned message, a bad signature and an unlisted key.
+func (k *Keys) Verify(_ string, _ netip.AddrPort, signed, sig []byte) ([]byte, bool) {
+	if sig == nil {
+		return nil, false
+	}
+	key, err := interestsig.Verify(signed, sig)
+	if err != nil || !k.keys.Has(key) {
+		return nil, false
+	}
+	return key, true
+}
+
+// Admit admits every topic of a listed key.
+func (*Keys) Admit(string, []byte, interest.TopicID, []byte) interest.Status {
+	return interest.StatusOK
+}
+
+// Object refuses proof objects: signed mode takes none.
+func (*Keys) Object(string, []byte, byte, []byte) interest.Status { return interest.StatusUnsupported }
+
+// Terms offers nothing beyond the signature.
+func (*Keys) Terms(string) []byte { return nil }
+
+// LoadSigner reads an interest key file (64 hex characters, the private
+// key) and returns the signer for the interest client and the public key in
+// hex, to put on the upstream's list.
+func LoadSigner(path string) (func([]byte) ([]byte, error), string, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, "", err
+	}
+	if fi, err := os.Stat(path); err == nil && fi.Mode().Perm()&0o077 != 0 {
+		return nil, "", fmt.Errorf("admit: %s is readable by others (mode %v); chmod 600 it", path, fi.Mode().Perm())
+	}
+	raw, err := hex.DecodeString(strings.TrimSpace(string(b)))
+	if err != nil || len(raw) != 32 {
+		return nil, "", fmt.Errorf("admit: %s does not hold a 32-byte private key in hex", path)
+	}
+	priv, pub := ec.PrivateKeyFromBytes(raw)
+	return interestsig.Signer(priv), hex.EncodeToString(pub.Compressed()), nil
+}
+
+// Keygen writes a new interest key to path, which must not exist, readable
+// by its owner only, and returns its public key in hex.
+func Keygen(path string) (string, error) {
+	raw := make([]byte, 32)
+	if _, err := rand.Read(raw); err != nil {
+		return "", err
+	}
+	priv, pub := ec.PrivateKeyFromBytes(raw)
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return "", err
+	}
+	if _, err := fmt.Fprintln(f, hex.EncodeToString(priv.Serialize())); err != nil {
+		_ = f.Close()
+		return "", err
+	}
+	if err := f.Close(); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(pub.Compressed()), nil
+}

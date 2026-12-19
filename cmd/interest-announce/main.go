@@ -25,6 +25,8 @@ import (
 	"time"
 
 	"github.com/lightwebinc/shard-common/interest"
+
+	"github.com/lightwebinc/interest-relay/admit"
 )
 
 func main() {
@@ -47,6 +49,7 @@ func run() error {
 		withdraw  = flag.Bool("withdraw-on-exit", true, "withdraw everything on exit")
 		quiet     = flag.Bool("quiet", false, "print only the summary lines")
 		report    = flag.Duration("report", 5*time.Second, "how often to print the summary lines")
+		signKey   = flag.String("sign-key-file", "", "interest key file (64 hex characters, mode 600) to sign every message with, for an upstream in signed mode; make one with `interest-relay keygen FILE`")
 		deliverTo = flag.String("deliver-to", "", "host:port to have the topics delivered to, as a stream of delivery records: a delivery address with every topic. A distributing relay sends them there; an edge answers address_not_honored and delivers as provisioned")
 	)
 	flag.Usage = func() {
@@ -89,6 +92,15 @@ func run() error {
 		return fmt.Errorf("-upstream is required")
 	}
 
+	var sign func([]byte) ([]byte, error)
+	if *signKey != "" {
+		var pub string
+		if sign, pub, err = admit.LoadSigner(*signKey); err != nil {
+			return err
+		}
+		fmt.Printf("signing with interest key %s\n", pub)
+	}
+
 	names := map[interest.TopicID]string{}
 	var topics []interest.TopicID
 	add := func(id interest.TopicID, name string) {
@@ -129,6 +141,7 @@ func run() error {
 		SenderID:  interest.NewSenderID(*label),
 		Upstreams: ups,
 		Lifetime:  uint32(*lifetime / time.Second),
+		Sign:      sign,
 		OnStatus: func(t interest.TopicID, st interest.Status) {
 			mu.Lock()
 			status[t] = st

@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/lightwebinc/bcommon/interestsig"
 	"github.com/lightwebinc/interest-relay/distributor"
 	"github.com/lightwebinc/interest-relay/publish"
 	"github.com/lightwebinc/shard-common/interest"
@@ -48,6 +49,13 @@ type Config struct {
 	ChangeRate         float64
 	ChangeBurst        int
 	MaxHops            int
+
+	// AllowKeys turns on signed mode below: a sender must sign every
+	// message with one of these interest keys (BRC-77). Empty is open mode.
+	AllowKeys interestsig.KeySet
+	// SignKeyFile is the relay's own interest key, with which it signs
+	// upward (wire version 1). Empty sends unsigned (version 0).
+	SignKeyFile string
 
 	// RestartHold: see relay.Config. Negative means automatic.
 	RestartHold    time.Duration
@@ -129,6 +137,8 @@ func parse(fs *flag.FlagSet, args []string, getenv func(string) string) (*Config
 		maxTopics    = fs.Int("max-topics-per-sender", envInt(getenv, "MAX_TOPICS_PER_SENDER", DefaultMaxTopicsPerSender), "cap on topics held for one sender; 0 is no cap")
 		maxSenders   = fs.Int("max-senders", envInt(getenv, "MAX_SENDERS", DefaultMaxSenders), "cap on senders tracked; 0 is no cap")
 		changeRate   = fs.Float64("change-rate", envFloat(getenv, "CHANGE_RATE", DefaultChangeRate), "new topics a sender may add per second; 0 is no limit")
+		allowKeys    = fs.String("allow-key", env("ALLOW_KEY", ""), "comma-separated interest keys (compressed public keys in hex) that senders below must sign with; turns on signed mode. Empty is open mode")
+		signKey      = fs.String("sign-key-file", env("SIGN_KEY_FILE", ""), "file holding this relay's interest key (64 hex characters, mode 600), with which it signs upward; make one with `interest-relay keygen FILE`. Empty sends unsigned")
 		changeBurst  = fs.Int("change-burst", envInt(getenv, "CHANGE_BURST", DefaultChangeBurst), "burst allowed above -change-rate")
 		maxHops      = fs.Int("max-hops", envInt(getenv, "MAX_HOPS", interest.DefaultMaxHops), "relays a message may have crossed before it is refused")
 		hold         = fs.Duration("restart-hold", envDuration(getenv, "RESTART_HOLD", -1), "after a start, how long the upstreams keep what the previous run announced; negative derives it from -lifetime-default")
@@ -168,6 +178,7 @@ func parse(fs *flag.FlagSet, args []string, getenv func(string) string) (*Config
 		MaxHops:            *maxHops,
 		RestartHold:        *hold,
 		WithdrawOnExit:     *withdraw,
+		SignKeyFile:        *signKey,
 		MetricsAddr:        *metricsAddr,
 		InstanceID:         *instance,
 		LogLevel:           *logLevel,
@@ -188,6 +199,9 @@ func parse(fs *flag.FlagSet, args []string, getenv func(string) string) (*Config
 	}
 	if cfg.Allow, err = parsePrefixes(*allow); err != nil {
 		return nil, err
+	}
+	if cfg.AllowKeys, err = interestsig.ParseKeys(*allowKeys); err != nil {
+		return nil, fmt.Errorf("-allow-key: %w", err)
 	}
 	if cfg.SenderLabel == "" {
 		return nil, errors.New("-sender-label must not be empty")

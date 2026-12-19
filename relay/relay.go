@@ -62,6 +62,11 @@ type Config struct {
 	ChangeRate         float64
 	ChangeBurst        int
 	MaxHops            uint8
+	// Authorizer checks the senders below (signed mode); nil is open mode.
+	Authorizer interest.Authorizer
+	// Sign signs what the relay announces upward with its own interest key;
+	// nil announces unsigned. A relay never forwards a credential.
+	Sign func(signed []byte) ([]byte, error)
 	// RestartHold is how long after starting the relay waits before it
 	// lets its upstreams drop what its previous run announced and it has
 	// not heard again. It should be at least the interval at which the
@@ -163,6 +168,7 @@ func New(cfg Config) (*Relay, error) {
 		Upstreams: cfg.Upstreams,
 		Lifetime:  cfg.UpstreamLifetime,
 		SweepHold: cfg.RestartHold,
+		Sign:      cfg.Sign,
 		OnScope: func() {
 			select {
 			case r.scopeCh <- struct{}{}:
@@ -183,6 +189,7 @@ func New(cfg Config) (*Relay, error) {
 	}
 	r.rcv = interest.NewReceiver(interest.ReceiverConfig{
 		Policy:             pol,
+		Authorizer:         cfg.Authorizer,
 		OnDelivery:         onDelivery,
 		Lifetimes:          cfg.Lifetimes,
 		MaxHops:            cfg.MaxHops,
