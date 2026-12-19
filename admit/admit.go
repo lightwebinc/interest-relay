@@ -24,8 +24,8 @@ import (
 )
 
 // Keys admits senders that sign with a listed key. It implements
-// [interest.Authorizer]. Topics need no proof: the relay's own caps bound
-// what a listed sender may ask for.
+// [interest.Authorizer]. It sells no topics past a quota: the relay's own
+// caps and its policy's quota bound what a listed sender may ask for.
 type Keys struct {
 	keys interestsig.KeySet
 }
@@ -50,9 +50,10 @@ func (k *Keys) Verify(_ string, _ netip.AddrPort, signed, sig []byte) ([]byte, b
 	return key, true
 }
 
-// Admit admits every topic of a listed key.
+// Admit sells nothing past the quota: the sender hears the quota's own
+// refusal.
 func (*Keys) Admit(string, []byte, interest.TopicID, []byte) interest.Status {
-	return interest.StatusOK
+	return interest.StatusUnsupported
 }
 
 // Object refuses proof objects: signed mode takes none.
