@@ -94,6 +94,8 @@ func TestRejects(t *testing.T) {
 		"-sender-label must not":   append([]string{"-sender-label", ""}, base...),
 		"flag provided but not":    append([]string{"-no-such-flag"}, base...),
 		"lifetimes are whole seco": append([]string{"-lifetime-max", "0s"}, base...),
+		"names no key":             append([]string{"-allow-key", " , "}, base...),
+		"unexpected argument":      append(append([]string{}, base...), "stray"),
 	}
 	for want, args := range cases {
 		_, err := load(t, nil, args...)

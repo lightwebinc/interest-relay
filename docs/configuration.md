@@ -41,6 +41,17 @@ Zero means no limit.
 | `-change-burst` | `CHANGE_BURST` | `2048` | Burst allowed above `-change-rate`. `0` in any of these four turns the limit off. The defaults leave wide room above the largest set seen on devnet (60 topics, 2 senders) while bounding what one sender can make the relay hold. |
 | `-max-hops` | `MAX_HOPS` | `16` | Relays a message may have crossed before it is refused. |
 
+## Signed mode
+
+| Flag | Environment | Default | Meaning |
+|---|---|---|---|
+| `-allow-key` | `ALLOW_KEY` | empty | Interest keys (compressed public keys in hex, comma-separated) that senders below must sign with. Turns on signed mode; empty is open mode. |
+| `-sign-key-file` | `SIGN_KEY_FILE` | empty | File holding this relay's interest key (64 hex characters, mode 600), with which it signs upward. Empty announces unsigned (wire version 0). |
+
+`interest-relay keygen FILE` makes a key file and prints its public key.
+The tools take the same: `interest-announce -sign-key-file`,
+`interest-terminus -allow-key`.
+
 ## Restart and exit
 
 | Flag | Environment | Default | Meaning |

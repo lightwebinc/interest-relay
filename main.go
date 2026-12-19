@@ -11,6 +11,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -23,6 +24,7 @@ import (
 	"github.com/lightwebinc/shard-common/interest"
 	"github.com/lightwebinc/shard-common/logging"
 
+	"github.com/lightwebinc/interest-relay/admit"
 	"github.com/lightwebinc/interest-relay/config"
 	"github.com/lightwebinc/interest-relay/distributor"
 	"github.com/lightwebinc/interest-relay/metrics"
@@ -41,9 +43,33 @@ func main() {
 }
 
 func run() error {
+	if len(os.Args) > 1 && os.Args[1] == "keygen" {
+		if len(os.Args) != 3 {
+			return errors.New("usage: interest-relay keygen FILE")
+		}
+		pub, err := admit.Keygen(os.Args[2])
+		if err != nil {
+			return err
+		}
+		fmt.Println(pub)
+		return nil
+	}
 	cfg, err := config.Load()
 	if err != nil {
 		return err
+	}
+	var auth interest.Authorizer
+	if len(cfg.AllowKeys) > 0 {
+		if auth, err = admit.NewKeys(cfg.AllowKeys); err != nil {
+			return err
+		}
+	}
+	var sign func([]byte) ([]byte, error)
+	signPub := ""
+	if cfg.SignKeyFile != "" {
+		if sign, signPub, err = admit.LoadSigner(cfg.SignKeyFile); err != nil {
+			return err
+		}
 	}
 	metrics.Version = Version
 
@@ -70,6 +96,8 @@ func run() error {
 		MaxHops:            uint8(cfg.MaxHops),
 		RestartHold:        cfg.RestartHold,
 		WithdrawOnExit:     cfg.WithdrawOnExit,
+		Authorizer:         auth,
+		Sign:               sign,
 		Distribute:         distConfig(cfg),
 		Advertise:          cfg.DistributeAdvertise,
 	})
@@ -118,6 +146,8 @@ func run() error {
 		"announce_from", up.LocalAddr().String(),
 		"upstreams", cfg.Upstreams,
 		"allow", cfg.Allow,
+		"signed_mode_keys", len(cfg.AllowKeys),
+		"interest_key", signPub,
 		"lifetimes", cfg.Lifetimes,
 		"metrics_addr", cfg.MetricsAddr,
 		"distribute", cfg.DistributeListen,

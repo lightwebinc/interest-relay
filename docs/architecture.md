@@ -132,8 +132,22 @@ nothing else, and is not applied. This proves the sender can receive at the
 address it claims, and it keeps the answer to an unproven source no larger
 than the request.
 
-There is no signature. Inside a network domain the relay trusts the
-prefixes it was given.
+By default there is no signature: inside a network domain the relay
+trusts the prefixes it was given (open mode).
+
+With `-allow-key` the relay is in signed mode (wire version 1). Every
+message from below must carry a BRC-77 signature by one of the listed
+interest keys, over the whole datagram, header included. The header holds
+the token and the sequence number, so a signature is good at this relay,
+from one address, once. A message that is unsigned, does not verify, or is
+signed by an unlisted key is refused with the result `signature` and
+changes nothing. The relay checks the token and the sequence number before
+the signature, so an old or unproven datagram costs it no verification.
+
+A relay never forwards a credential. With `-sign-key-file` it signs what it
+announces upward with its own interest key, and the upstream lists that
+key. Make a key with `interest-relay keygen FILE`; it prints the public key
+to put on the upstream's list.
 
 ## Loops
 

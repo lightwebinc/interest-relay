@@ -24,7 +24,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/lightwebinc/bcommon/interestsig"
 	"github.com/lightwebinc/shard-common/interest"
+
+	"github.com/lightwebinc/interest-relay/admit"
 	"github.com/lightwebinc/shard-common/shard"
 )
 
@@ -73,8 +76,19 @@ func run() error {
 		longest  = flag.Duration("lifetime-max", 3600*time.Second, "longest lifetime granted")
 		httpAddr = flag.String("http", "", "address to serve /state on; empty disables it")
 		quiet    = flag.Bool("quiet", false, "do not print each change")
+		keys     = flag.String("allow-key", "", "comma-separated interest keys senders must sign with (signed mode); empty is open mode")
 	)
 	flag.Parse()
+	var auth interest.Authorizer
+	if ks, err := interestsig.ParseKeys(*keys); err != nil {
+		return err
+	} else if strings.TrimSpace(*keys) != "" && len(ks) == 0 {
+		return fmt.Errorf("-allow-key is set but names no key")
+	} else if len(ks) > 0 {
+		if auth, err = admit.NewKeys(ks); err != nil {
+			return err
+		}
+	}
 
 	pol := &policy{quota: *quota}
 	for _, f := range strings.Split(*allow, ",") {
@@ -117,7 +131,8 @@ func run() error {
 	var mu sync.Mutex
 	changes := 0
 	rcv := interest.NewReceiver(interest.ReceiverConfig{
-		Policy: pol,
+		Policy:     pol,
+		Authorizer: auth,
 		Lifetimes: interest.Lifetimes{
 			Min: uint32(*shortest / time.Second), Default: uint32(*standard / time.Second), Max: uint32(*longest / time.Second),
 		},
