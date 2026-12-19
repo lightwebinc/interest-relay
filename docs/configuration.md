@@ -35,10 +35,10 @@ Zero means no limit.
 
 | Flag | Environment | Default | Meaning |
 |---|---|---|---|
-| `-max-topics-per-sender` | `MAX_TOPICS_PER_SENDER` | `0` | Topics held for one sender. Beyond it a topic is refused as over the cap. |
-| `-max-senders` | `MAX_SENDERS` | `0` | Senders tracked at once. |
-| `-change-rate` | `CHANGE_RATE` | `0` | New topics a sender may add per second. Beyond it a topic is refused for now and the sender tries again. |
-| `-change-burst` | `CHANGE_BURST` | `0` | Burst allowed above `-change-rate`. |
+| `-max-topics-per-sender` | `MAX_TOPICS_PER_SENDER` | `4096` | Topics held for one sender. Beyond it a topic is refused as over the cap. |
+| `-max-senders` | `MAX_SENDERS` | `1024` | Senders tracked at once. |
+| `-change-rate` | `CHANGE_RATE` | `128` | New topics a sender may add per second. Beyond it a topic is refused for now and the sender tries again. |
+| `-change-burst` | `CHANGE_BURST` | `2048` | Burst allowed above `-change-rate`. `0` in any of these four turns the limit off. The defaults leave wide room above the largest set seen on devnet (60 topics, 2 senders) while bounding what one sender can make the relay hold. |
 | `-max-hops` | `MAX_HOPS` | `16` | Relays a message may have crossed before it is refused. |
 
 ## Restart and exit

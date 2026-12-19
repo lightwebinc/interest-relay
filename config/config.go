@@ -95,6 +95,19 @@ func Load() (*Config, error) {
 	return parse(flag.CommandLine, os.Args[1:], os.Getenv)
 }
 
+// Safe defaults for what senders below may make the relay hold. The
+// largest set seen on devnet in 60 days (to 2026-12-19) was 60 topics from 2
+// senders, adding about 2 topics a second at peak; these leave wide room
+// above that while keeping a misbehaving sender from growing the relay's
+// state without bound. A full replay of the largest set allowed passes the
+// change limit in about 16 seconds. 0 in a flag turns a limit off.
+const (
+	DefaultMaxTopicsPerSender = 4096
+	DefaultMaxSenders         = 1024
+	DefaultChangeRate         = 128
+	DefaultChangeBurst        = 2048
+)
+
 func parse(fs *flag.FlagSet, args []string, getenv func(string) string) (*Config, error) {
 	host, _ := os.Hostname()
 	env := func(key, def string) string {
@@ -113,10 +126,10 @@ func parse(fs *flag.FlagSet, args []string, getenv func(string) string) (*Config
 		standard     = fs.Duration("lifetime-default", envDuration(getenv, "LIFETIME_DEFAULT", 300*time.Second), "lifetime granted when a sender asks for the default")
 		longest      = fs.Duration("lifetime-max", envDuration(getenv, "LIFETIME_MAX", 3600*time.Second), "longest lifetime granted to a sender")
 		upLife       = fs.Duration("upstream-lifetime", envDuration(getenv, "UPSTREAM_LIFETIME", 0), "lifetime asked of the upstreams; 0 asks for each upstream's default")
-		maxTopics    = fs.Int("max-topics-per-sender", envInt(getenv, "MAX_TOPICS_PER_SENDER", 0), "cap on topics held for one sender; 0 is no cap")
-		maxSenders   = fs.Int("max-senders", envInt(getenv, "MAX_SENDERS", 0), "cap on senders tracked; 0 is no cap")
-		changeRate   = fs.Float64("change-rate", envFloat(getenv, "CHANGE_RATE", 0), "new topics a sender may add per second; 0 is no limit")
-		changeBurst  = fs.Int("change-burst", envInt(getenv, "CHANGE_BURST", 0), "burst allowed above -change-rate")
+		maxTopics    = fs.Int("max-topics-per-sender", envInt(getenv, "MAX_TOPICS_PER_SENDER", DefaultMaxTopicsPerSender), "cap on topics held for one sender; 0 is no cap")
+		maxSenders   = fs.Int("max-senders", envInt(getenv, "MAX_SENDERS", DefaultMaxSenders), "cap on senders tracked; 0 is no cap")
+		changeRate   = fs.Float64("change-rate", envFloat(getenv, "CHANGE_RATE", DefaultChangeRate), "new topics a sender may add per second; 0 is no limit")
+		changeBurst  = fs.Int("change-burst", envInt(getenv, "CHANGE_BURST", DefaultChangeBurst), "burst allowed above -change-rate")
 		maxHops      = fs.Int("max-hops", envInt(getenv, "MAX_HOPS", interest.DefaultMaxHops), "relays a message may have crossed before it is refused")
 		hold         = fs.Duration("restart-hold", envDuration(getenv, "RESTART_HOLD", -1), "after a start, how long the upstreams keep what the previous run announced; negative derives it from -lifetime-default")
 		withdraw     = fs.Bool("withdraw-on-exit", envBool(getenv, "WITHDRAW_ON_EXIT", false), "withdraw everything from the upstreams on exit; leave off for a relay that restarts")
