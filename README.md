@@ -46,9 +46,9 @@ What a relay is, in short:
 - **Embeddable.** The relay is a package (`relay/`); a process that already
   sits where a relay would can run one on its own sockets.
 
-The protocol is
-[BRC-223](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md),
-a draft (wire version 0), and its wire may still change.
+The protocol is [BRC-223](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0223.md), merged at wire version 0.
+Signed mode (wire version 1) is an option of this relay, offered upstream as
+an amendment to BRC-223 and not part of the standard until it is merged.
 
 ## Quick start
 
@@ -96,8 +96,8 @@ Distribution and publishing, with every flag, are in
 - [Operations](docs/operations.md): metrics, health, the state endpoint, what to alert on
 - [Testing](docs/testing.md): the test tools and the network namespace tests
 
-The protocol is specified by the
-[BRC-223 draft](https://github.com/lightwebinc/bsv-multicast/blob/main/docs/brc-223-topic-interest.md).
+The protocol is specified by
+[BRC-223](https://github.com/bsv-blockchain/BRCs/blob/master/transactions/0223.md).
 Its implementation (the wire, the announcer and the receiver) is the
 [`interest`](https://pkg.go.dev/github.com/lightwebinc/shard-common/interest)
 package of [shard-common](https://github.com/lightwebinc/shard-common). The
@@ -153,12 +153,12 @@ Prometheus series are `bir_*` on `-metrics-addr` (default `:9600`), with
 
 ## Status
 
-A draft protocol with a working implementation. The relay is exercised by
+A working implementation of BRC-223. The relay is exercised by
 unit and loopback tests under the race detector and by the real binaries on
 routed networks of namespaces, with loss, restarts at every hop, and hosts
-that die without a word; see [docs/testing.md](docs/testing.md). The wire
-is version 0 and is not frozen: build a relay and the hops around it from
-the same shard-common release.
+that die without a word; see [docs/testing.md](docs/testing.md). Signed mode
+(wire version 1) is not yet part of the standard and may still change:
+build a relay and the hops around it from the same shard-common release.
 
 Releases and notes live on [GitHub Releases](https://github.com/lightwebinc/interest-relay/releases); there is no CHANGELOG.
 
