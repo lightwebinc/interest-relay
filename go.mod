@@ -6,7 +6,7 @@ require (
 	github.com/bsv-blockchain/go-sdk v1.7.12
 	github.com/lightwebinc/bcommon v0.57.0
 	github.com/lightwebinc/overlay-bridge v0.19.2
-	github.com/lightwebinc/shard-common v0.32.0
+	github.com/lightwebinc/shard-common v0.33.0
 	github.com/prometheus/client_golang v1.25.0
 )
 
