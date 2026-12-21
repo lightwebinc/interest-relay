@@ -1,7 +1,8 @@
 // Package admit is the relay's credential check for topic interest: signed
 // mode, in which a sender below must sign every message with a key the
 // relay lists, and the relay's own key, with which it signs upward. A relay
-// never forwards a credential; it presents its own.
+// never forwards a credential; it presents its own. Host evidence, which a
+// relay may pass upward, is not a credential: the relay does not act on it.
 //
 // Signatures are BRC-77, made to anyone ([interestsig]): the relay checks
 // them with public keys alone.
@@ -56,7 +57,8 @@ func (*Keys) Admit(string, []byte, interest.TopicID, []byte) interest.Status {
 	return interest.StatusUnsupported
 }
 
-// Object refuses proof objects: signed mode takes none.
+// Object refuses proof objects: signed mode takes none. A relay passing
+// host evidence upward keeps sheets past this refusal.
 func (*Keys) Object(string, []byte, byte, []byte) interest.Status { return interest.StatusUnsupported }
 
 // Terms offers nothing beyond the signature.
