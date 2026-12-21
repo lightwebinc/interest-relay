@@ -144,10 +144,22 @@ signed by an unlisted key is refused with the result `signature` and
 changes nothing. The relay checks the token and the sequence number before
 the signature, so an old or unproven datagram costs it no verification.
 
-A relay never forwards a credential. With `-sign-key-file` it signs what it
+A relay never forwards a credential (host evidence, below, is not one). With `-sign-key-file` it signs what it
 announces upward with its own interest key, and the upstream lists that
 key. Make a key with `interest-relay keygen FILE`; it prints the public key
 to put on the upstream's list.
+
+## Host evidence
+
+In signed mode both ways, a host below may attach evidence to a topic: a
+record extension saying it has something on chain for that topic. The relay
+does not check it. It passes one entry per topic upward (the one held
+longest, so refreshes below do not change what goes up), and the next
+entry when that host drops the topic or its record expires. Proof objects
+the hosts hand over (their sheets) are kept and handed up too, up to 64,
+so the hop above can check the evidence. Each hop decides under its own
+policy whether to ignore, record or require it. Evidence is not a
+credential: what the relay announces is still signed with its own key.
 
 ## Loops
 

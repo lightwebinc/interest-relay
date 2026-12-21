@@ -65,7 +65,8 @@ type Config struct {
 	// Authorizer checks the senders below (signed mode); nil is open mode.
 	Authorizer interest.Authorizer
 	// Sign signs what the relay announces upward with its own interest key;
-	// nil announces unsigned. A relay never forwards a credential.
+	// nil announces unsigned. A relay never forwards a credential; it may
+	// pass host evidence upward (EvidenceUp), which is not one.
 	Sign func(signed []byte) ([]byte, error)
 	// RestartHold is how long after starting the relay waits before it
 	// lets its upstreams drop what its previous run announced and it has
@@ -86,6 +87,16 @@ type Config struct {
 	// honor an address and delivers as provisioned, so the consumer's lane
 	// must be provisioned to it; a distributing relay above honors it.
 	Advertise netip.AddrPort
+	// EvidenceUp is how many host evidence entries ([interest.ExtEvidence])
+	// heard from the senders below the relay passes upward on each topic,
+	// those held longest first. Zero passes one; negative passes none. Evidence needs
+	// signed mode both ways (Authorizer and Sign): without them none is
+	// passed. The relay checks no evidence; it hands the sheets the hosts
+	// below hand it ([interest.Client.Keep]) up with it, so the hop above can.
+	EvidenceUp int
+	// MaxKept bounds the sheets kept for the hosts below; zero is
+	// [DefaultMaxKept].
+	MaxKept int
 	// Logger defaults to slog.Default.
 	Logger *slog.Logger
 }
@@ -108,6 +119,7 @@ type Relay struct {
 
 	dist      *distributor.Distributor // nil: control only
 	advertise []byte                   // the delivery extension announced upward
+	ev        *evidence                // nil: no evidence passed upward
 }
 
 // New builds a relay. It does not open sockets or start goroutines.
@@ -179,6 +191,19 @@ func New(cfg Config) (*Relay, error) {
 	})
 	r.cli.SetHops(1)
 	r.hops.Store(1)
+	auth := cfg.Authorizer
+	var onEvidence func(string, []byte, interest.TopicID, []interest.Evidence)
+	if cfg.EvidenceUp >= 0 && cfg.Authorizer != nil && cfg.Sign != nil {
+		up := cfg.EvidenceUp
+		if up == 0 {
+			up = 1
+		}
+		r.ev = newEvidence(r, up, cfg.MaxKept)
+		auth = passAuth{cfg.Authorizer, r.ev}
+		onEvidence = func(_ string, key []byte, t interest.TopicID, es []interest.Evidence) {
+			r.ev.heard(key, t, es)
+		}
+	}
 	var pol interest.Policy = (*policy)(r)
 	var onDelivery func(interest.TopicID, interest.Delivery, bool)
 	if cfg.Distribute != nil {
@@ -189,7 +214,8 @@ func New(cfg Config) (*Relay, error) {
 	}
 	r.rcv = interest.NewReceiver(interest.ReceiverConfig{
 		Policy:             pol,
-		Authorizer:         cfg.Authorizer,
+		Authorizer:         auth,
+		OnEvidence:         onEvidence,
 		OnDelivery:         onDelivery,
 		Lifetimes:          cfg.Lifetimes,
 		MaxHops:            cfg.MaxHops,
@@ -201,6 +227,15 @@ func New(cfg Config) (*Relay, error) {
 			// The union changed: say so upstream. A delivery address is
 			// meaningful only to the next hop, so a relay that distributes
 			// gives its own, and one that does not gives none.
+			if r.ev != nil {
+				ext := r.ev.change(t, live)
+				if live {
+					r.cli.Set(t, ext)
+				} else {
+					r.cli.Remove(t)
+				}
+				return
+			}
 			if live {
 				r.cli.Set(t, r.advertise)
 			} else {
@@ -348,6 +383,7 @@ loop:
 			if r.hops.Swap(h) != h {
 				r.cli.SetHops(uint8(h))
 			}
+
 		}
 	}
 	cancel()
