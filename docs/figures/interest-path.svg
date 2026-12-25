@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+  <title id="t">interest-relay: topic interest, hop by hop, from the hosts to the delivery edge</title>
+  <desc id="d">Each host tells the nearest relay which topics it wants. A relay holds the union of what the hops below it want and announces it to the hop above as one sender. Interest stops at the delivery edge, and the multicast fabric carries objects only.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#9aa3b5"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b93f5"/>
+    </marker>
+    <style>
+      .box { fill: #14171e; stroke: #4a5366; stroke-width: 1.5; }
+      .node { fill: #0b1426; stroke: #5b93f5; stroke-width: 1.5; }
+      .key { fill: #2f6fde; }
+      .h { font-size: 15px; font-weight: 650; fill: #eef1f7; }
+      .s { font-size: 12.5px; fill: #b4bccb; }
+      .w { font-size: 15px; font-weight: 650; fill: #ffffff; }
+      .wb { font-size: 12px; font-weight: 500; fill: #ffffff; }
+      .lab { font-size: 12px; fill: #b4bccb; }
+      .line { stroke: #9aa3b5; stroke-width: 1.6; fill: none; }
+      .plane { stroke: #5b93f5; stroke-width: 2.4; fill: none; }
+    </style>
+  </defs>
+  <rect width="960" height="400" fill="#000000"/>
+
+  <!-- hosts -->
+  <rect class="box" x="24" y="40" width="150" height="76" rx="12"/>
+  <text class="h" x="40" y="68">Host</text>
+  <text class="s" x="40" y="88">wants topics</text>
+  <text class="s" x="40" y="104">a and b</text>
+
+  <rect class="box" x="24" y="136" width="150" height="76" rx="12"/>
+  <text class="h" x="40" y="164">Host</text>
+  <text class="s" x="40" y="184">wants topics</text>
+  <text class="s" x="40" y="200">b and c</text>
+
+  <rect class="box" x="24" y="256" width="150" height="76" rx="12"/>
+  <text class="h" x="40" y="284">Host</text>
+  <text class="s" x="40" y="304">wants topic d</text>
+
+  <!-- hosts to the first relay -->
+  <path class="plane" d="M174 78H212V110H246" marker-end="url(#b)"/>
+  <path class="plane" d="M174 174H212V142H246" marker-end="url(#b)"/>
+
+  <!-- first relay -->
+  <rect class="key" x="250" y="76" width="180" height="100" rx="12"/>
+  <text class="w" x="266" y="106">Relay</text>
+  <text class="wb" x="266" y="128">holds what its hosts</text>
+  <text class="wb" x="266" y="145">want: a, b and c</text>
+
+  <!-- first relay to the second -->
+  <path class="plane" d="M430 126H580V240" marker-end="url(#b)"/>
+  <text class="lab" x="442" y="114">the union, as one sender</text>
+
+  <!-- third host to the second relay -->
+  <path class="plane" d="M174 294H486" marker-end="url(#b)"/>
+  <text class="lab" x="196" y="282">a host tells the nearest relay</text>
+  <text class="lab" x="196" y="314">interest: one small datagram a message,</text>
+  <text class="lab" x="196" y="330">refreshed, or the topic lapses</text>
+
+  <!-- second relay -->
+  <rect class="key" x="490" y="244" width="180" height="100" rx="12"/>
+  <text class="w" x="506" y="274">Relay</text>
+  <text class="wb" x="506" y="296">holds a, b, c and d,</text>
+  <text class="wb" x="506" y="313">announces to the edge</text>
+
+  <!-- second relay to the edge -->
+  <path class="plane" d="M670 294H732" marker-end="url(#b)"/>
+
+  <!-- delivery edge -->
+  <rect class="node" x="736" y="234" width="200" height="120" rx="14"/>
+  <text class="h" x="752" y="262">Delivery edge</text>
+  <text class="s" x="752" y="286">interest stops here;</text>
+  <text class="s" x="752" y="303">delivers a topic only</text>
+  <text class="s" x="752" y="320">while it is asked for</text>
+
+  <!-- fabric -->
+  <rect class="box" x="736" y="40" width="200" height="86" rx="12"/>
+  <text class="h" x="752" y="70">Multicast fabric</text>
+  <text class="s" x="752" y="90">carries objects,</text>
+  <text class="s" x="752" y="107">never interest</text>
+
+  <path class="line" d="M836 126V230" marker-end="url(#a)"/>
+  <text class="lab" x="848" y="184">objects</text>
+</svg>
