@@ -3,9 +3,9 @@ module github.com/lightwebinc/interest-relay
 go 1.27.2
 
 require (
-	github.com/bsv-blockchain/go-sdk v1.7.12
-	github.com/lightwebinc/bcommon v0.57.0
-	github.com/lightwebinc/overlay-bridge v0.19.2
+	github.com/bsv-blockchain/go-sdk v1.7.14
+	github.com/lightwebinc/bcommon v0.67.1
+	github.com/lightwebinc/overlay-bridge v0.26.2
 	github.com/lightwebinc/shard-common v0.33.0
 	github.com/prometheus/client_golang v1.25.0
 )
@@ -18,7 +18,7 @@ require (
 	github.com/prometheus/client_model v0.6.3 // indirect
 	github.com/prometheus/common v0.72.0 // indirect
 	github.com/prometheus/procfs v0.22.0 // indirect
-	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
