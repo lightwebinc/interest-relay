@@ -20,7 +20,7 @@ announces that union to its own upstream: another relay, or the delivery
 edge at the far end of the tunnel. Interest stops at the edge; the fabric
 never carries it.
 
-![Interest travels hop by hop, from the hosts through the relays to the delivery edge, and stops there](docs/figures/topology.svg)
+![Hosts tell the nearest relay which topics they want, each relay passes the union to the hop above as one sender, and interest stops at the delivery edge](docs/figures/interest-path.svg)
 
 ## What it does
 
