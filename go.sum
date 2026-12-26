@@ -16,8 +16,8 @@ github.com/lightwebinc/bcommon v0.57.0 h1:X3xOn2grCxTIyPw2ASDMhewFXqNOxVXfzTad4e
 github.com/lightwebinc/bcommon v0.57.0/go.mod h1:6FgGYih3aJpxOu5liHtDfz2hdJ4SgsQAiYHU4dZM4aU=
 github.com/lightwebinc/overlay-bridge v0.19.2 h1:OTpOPB1e4E8G3SkJTSmcqra0HEPIpJRj7iJ6y+RXG3o=
 github.com/lightwebinc/overlay-bridge v0.19.2/go.mod h1:tsxyAbO/kgbbO7RtQw4cEN/sxyMohHaRNLS6+IRvum4=
-github.com/lightwebinc/shard-common v0.33.0 h1:QYR/EKFwgysYP3a2ku2wDdfLTOVYQl8nchH0fcD3ZWo=
-github.com/lightwebinc/shard-common v0.33.0/go.mod h1:Vgc53QrB3rgh7YKwZCRl92a7g0fizzRMm9wJ6v/fJCI=
+github.com/lightwebinc/shard-common v0.34.0 h1:W1xMqSmRrV9Gw5Zsl+TPQRcD8RNlqu2CUameTU2Z70g=
+github.com/lightwebinc/shard-common v0.34.0/go.mod h1:Vgc53QrB3rgh7YKwZCRl92a7g0fizzRMm9wJ6v/fJCI=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
 github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
