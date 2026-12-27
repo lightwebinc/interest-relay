@@ -10,8 +10,11 @@ The relay's tests run a small network on one host. Every party gets its own
 address in `127.0.0.0/8`, so that source addresses tell the parties apart as
 they would on separate machines. They cover a chain of two relays, the
 delivered scope reaching a host, an edge restart, a relay restart with and
-without the hold, who may announce, a ring of three relays, and a
-distributing relay. The distributor's own tests cover fan-out, a slow host
+without the hold, who may announce, a ring of three relays, a
+distributing relay, signed mode end to end (a host signs to the relay, the
+relay signs upward with its own key, and a host that does not sign or signs
+with an unlisted key gets nothing held), and host evidence passed upward.
+The distributor's own tests cover fan-out, a slow host
 being shed, a host that restarts, a malformed lane, a record larger than a
 host's queue, a host that reads slowly but steadily, a stop while a host
 is being dialed, errors accepting the lane, and that nothing outlives a
@@ -136,6 +139,7 @@ curl -s 'http://[::1]:9700/state'
 | `-shard-bits`, `-groups` | the delivered scope: the plane's width and the groups delivered; `-groups` empty means all |
 | `-listed`, `-quota` | the bound: topic names that are free, and how many others may be live at once |
 | `-allow` | prefixes that may announce |
+| `-allow-key` | interest keys senders must sign with (signed mode); empty is open mode |
 | `-lifetime-min`, `-lifetime-default`, `-lifetime-max` | lifetimes granted |
 | `-http` | where to serve `/state` |
 
@@ -162,6 +166,7 @@ ok  tm_other
 | `outside_bound` | the account's bound does not allow it |
 | `over_cap` | a cap on live topics is reached; asked again at each refresh |
 | `rate_limited` | refused for now; asked again shortly |
+| `unsupported` | refused: the record carries a critical extension this hop does not understand |
 | `unserved` | held by a relay, not served above it |
 | `upstream_refused` | held by a relay, refused above it |
 | `address_not_honored` | held; the delivery address named is ignored |

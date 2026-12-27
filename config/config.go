@@ -103,11 +103,10 @@ func Load() (*Config, error) {
 	return parse(flag.CommandLine, os.Args[1:], os.Getenv)
 }
 
-// Safe defaults for what senders below may make the relay hold. The
-// largest set seen on devnet in 60 days (to 2026-12-19) was 60 topics from 2
-// senders, adding about 2 topics a second at peak; these leave wide room
-// above that while keeping a misbehaving sender from growing the relay's
-// state without bound. A full replay of the largest set allowed passes the
+// Safe defaults for what senders below may make the relay hold. Sets seen
+// in operation are tens of topics from a few senders, adding a few topics a
+// second at peak; these leave wide room above that while keeping a
+// misbehaving sender from growing the relay's state without bound. A full replay of the largest set allowed passes the
 // change limit in about 16 seconds. 0 in a flag turns a limit off.
 const (
 	DefaultMaxTopicsPerSender = 4096

@@ -109,7 +109,7 @@ and
 
 ## Requirements
 
-- Go 1.26.2 or later, to build
+- Go 1.27.2 or later, to build
 - An upstream that speaks topic interest: a delivery edge that serves the
   consumer, or another relay
 - For the network namespace tests: Linux with unprivileged user namespaces,
@@ -130,6 +130,7 @@ make image         # a container image
 .
 ├── main.go                  # the daemon: flags, sockets, wiring
 ├── relay/                   # the relay as a package, to embed in another program
+├── admit/                   # signed mode: the key list for senders below, the relay's own key
 ├── distributor/             # ends a lane, sends each record to the hosts that asked
 ├── publish/                 # the publish point: takes submissions, sends them up, copies to siblings
 ├── config/                  # flags and environment
