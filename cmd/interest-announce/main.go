@@ -49,7 +49,7 @@ func run() error {
 		withdraw  = flag.Bool("withdraw-on-exit", true, "withdraw everything on exit")
 		quiet     = flag.Bool("quiet", false, "print only the summary lines")
 		report    = flag.Duration("report", 5*time.Second, "how often to print the summary lines")
-		signKey   = flag.String("sign-key-file", "", "interest key file (64 hex characters, mode 600) to sign every message with, for an upstream in signed mode; make one with `interest-relay keygen FILE`")
+		signKey   = flag.String("sign-key-file", "", "interest key file (64 hex characters, mode 600) to sign every message with, for an upstream in signed mode; make one with 'interest-relay keygen FILE'")
 		deliverTo = flag.String("deliver-to", "", "host:port to have the topics delivered to, as a stream of delivery records: a delivery address with every topic. A distributing relay sends them there; an edge answers address_not_honored and delivers as provisioned")
 	)
 	flag.Usage = func() {

@@ -52,9 +52,8 @@ import (
 	"github.com/lightwebinc/interest-relay/distributor"
 )
 
-// Defaults, as the edge applies them to a consumer tunnel (an authenticated
-// source): shard-proxy's -beef-max-object-bytes-auth, -beef-max-topics and
-// its per-source budget.
+// Defaults, as the edge applies them to a known source: its object size
+// bound, its topic cap and its per-source budget.
 const (
 	DefaultMaxObject     = 8 << 20
 	DefaultObjectsPerSec = 2000
