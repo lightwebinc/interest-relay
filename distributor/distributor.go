@@ -40,8 +40,7 @@ const (
 	// DefaultQueue is how many records may wait for one host.
 	DefaultQueue = 1024
 	// DefaultDeliverTopics is how many of a record's leading topic names are
-	// deliverable: the edge's cap for a consumer tunnel (an authenticated
-	// source; -beef-max-topics).
+	// deliverable: the edge's topic cap for a known source.
 	DefaultDeliverTopics = 3
 	// DefaultQueueBytes is how many bytes may wait for one host. A slow host
 	// is shed at whichever bound it reaches first, so a queue of large
